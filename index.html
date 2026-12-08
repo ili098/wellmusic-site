@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Well Music — 为热爱而生的第三方音乐播放器</title>
+<meta name="description" content="Well Music 是一款 iOS 第三方音乐播放器，支持逐字歌词、多音源搜索、Apple Music 风格界面，安装包免费下载。">
+<meta property="og:title" content="Well Music">
+<meta property="og:description" content="逐字歌词 · 多音源 · Apple Music 风格界面">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root{
+    --bg:#050506;
+    --bg-soft:#0d0d10;
+    --card:rgba(255,255,255,.045);
+    --card-line:rgba(255,255,255,.09);
+    --text:#f5f5f7;
+    --muted:#98989f;
+    --muted-2:#6e6e76;
+    --accent:#ffffff;
+    --radius:22px;
+    --max:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(255,255,255,.18)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    background:rgba(5,5,6,.72);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:12px}
+  .nav-logo{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .nav-name{font-size:16px;font-weight:600;letter-spacing:.2px}
+  .nav-spacer{flex:1}
+  .nav-link{font-size:14px;color:var(--muted);margin-left:22px;transition:color .2s}
+  .nav-link:hover{color:var(--text)}
+  .nav-cta{
+    margin-left:22px;font-size:13.5px;font-weight:600;
+    padding:8px 16px;border-radius:999px;background:#fff;color:#000;
+    transition:transform .2s,opacity .2s;
+  }
+  .nav-cta:hover{transform:scale(1.04);opacity:.92}
+
+  /* ---------- hero ---------- */
+  header{position:relative;padding:110px 0 90px;text-align:center;overflow:hidden}
+  .glow{
+    position:absolute;left:50%;top:-260px;transform:translateX(-50%);
+    width:900px;height:620px;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(120,130,255,.16),rgba(120,130,255,0));
+    filter:blur(20px);
+  }
+  .glow2{
+    position:absolute;left:15%;bottom:-300px;
+    width:700px;height:500px;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,120,180,.08),rgba(255,120,180,0));
+    filter:blur(30px);
+  }
+  .app-icon{
+    width:108px;height:108px;border-radius:26px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);
+    margin-bottom:34px;
+    position:relative;
+  }
+  h1{font-size:clamp(44px,7vw,76px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  .tagline{
+    margin-top:18px;font-size:clamp(17px,2.2vw,21px);
+    color:var(--muted);font-weight:400;letter-spacing:.1px;
+  }
+  .hero-cta{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 28px;border-radius:999px;font-size:15.5px;font-weight:600;
+    transition:transform .2s,opacity .2s,background .2s;
+  }
+  .btn-primary{background:#fff;color:#000}
+  .btn-primary:hover{transform:translateY(-1px) scale(1.02);opacity:.93}
+  .btn-ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.1)}
+  .btn-ghost:hover{background:rgba(255,255,255,.11)}
+  .btn svg{width:17px;height:17px}
+  .hero-meta{margin-top:22px;font-size:13px;color:var(--muted-2);letter-spacing:.3px}
+
+  /* ---------- features ---------- */
+  section{padding:84px 0}
+  .sec-head{text-align:center;margin-bottom:56px}
+  .sec-kicker{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--muted-2);text-transform:uppercase}
+  .sec-title{font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.015em;margin-top:12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    background:var(--card);border:1px solid var(--card-line);
+    border-radius:var(--radius);padding:30px 26px;
+    transition:transform .25s ease,border-color .25s ease,background .25s ease;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
+  .card-icon{
+    width:44px;height:44px;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);
+    margin-bottom:20px;
+  }
+  .card-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{font-size:17px;font-weight:600;margin-bottom:8px;letter-spacing:.1px}
+  .card p{font-size:14px;color:var(--muted);line-height:1.65}
+
+  /* ---------- preview ---------- */
+  .preview{position:relative;overflow:hidden}
+  .phones{display:flex;gap:26px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+  .phone{
+    width:250px;height:520px;border-radius:38px;
+    background:linear-gradient(165deg,#141419,#0b0b0e);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03);
+    padding:16px;position:relative;
+  }
+  .phone::before{
+    content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:86px;height:24px;border-radius:14px;background:#000;
+    border:1px solid rgba(255,255,255,.06);
+  }
+  .screen{height:100%;border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+  .scr-a{background:linear-gradient(180deg,#2a2b36,#101015 60%,#0a0a0d)}
+  .scr-b{background:linear-gradient(180deg,#0d0d12,#15151c)}
+  .cover{
+    margin:54px 14px 0;aspect-ratio:1/1;border-radius:14px;
+    background:linear-gradient(140deg,#7a7f9a,#2f3140 55%,#191a22);
+    box-shadow:0 18px 36px rgba(0,0,0,.45);position:relative;overflow:hidden;
+  }
+  .cover::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 45%);
+  }
+  .tr-title{margin:16px 16px 0;font-size:13.5px;font-weight:600;color:#f2f2f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tr-artist{margin:3px 16px 0;font-size:11.5px;color:#8b8b93}
+  .progress-track{margin:18px 16px 0;height:3px;border-radius:2px;background:rgba(255,255,255,.14);position:relative}
+  .progress-fill{position:absolute;left:0;top:0;bottom:0;width:42%;border-radius:2px;background:#fff}
+  .controls{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:18px}
+  .ctrl{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.24)}
+  .ctrl-main{width:42px;height:42px;border-radius:50%;background:#fff;position:relative}
+  .ctrl-main::after{
+    content:"";position:absolute;left:16px;top:12px;
+    border-left:12px solid #000;border-top:8px solid transparent;border-bottom:8px solid transparent;
+  }
+  .lyric-block{margin-top:44px;padding:0 18px;text-align:center}
+  .lyric-line{font-size:11px;color:#585862;margin:12px 0;transition:color .3s}
+  .lyric-active{font-size:16px;font-weight:700;color:#fff;line-height:1.45;letter-spacing:.2px}
+  .lyric-sub{font-size:12px;color:#9a9aa4;margin-top:2px}
+  .preview-caption{text-align:center;margin-top:34px;font-size:12.5px;color:var(--muted-2)}
+
+  /* ---------- download ---------- */
+  .dl-card{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:28px;padding:52px 40px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .dl-card::before{
+    content:"";position:absolute;left:50%;top:-140px;transform:translateX(-50%);
+    width:600px;height:300px;
+    background:radial-gradient(closest-side,rgba(120,130,255,.18),transparent);
+    pointer-events:none;
+  }
+  .dl-title{font-size:clamp(26px,3.4vw,36px);font-weight:700;letter-spacing:-.01em}
+  .dl-sub{margin-top:10px;color:var(--muted);font-size:15px}
+  .dl-btn{margin-top:32px;font-size:16.5px;padding:16px 40px}
+  .dl-meta{margin-top:18px;font-size:13px;color:var(--muted-2);letter-spacing:.2px}
+  .dl-meta span{margin:0 7px}
+  .steps{
+    margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left;
+  }
+  .step{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:18px}
+  .step-no{font-size:12px;font-weight:700;color:#fff;opacity:.45;letter-spacing:.1em}
+  .step h4{font-size:14px;font-weight:600;margin:8px 0 5px}
+  .step p{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* ---------- changelog ---------- */
+  .changelog{border-top:1px solid rgba(255,255,255,.07)}
+  .log-item{display:flex;gap:28px;padding:26px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .log-ver{font-size:15px;font-weight:700;min-width:110px;color:#fff}
+  .log-date{font-size:12.5px;color:var(--muted-2);min-width:96px;padding-top:3px}
+  .log-list{flex:1;font-size:14px;color:var(--muted)}
+  .log-list li{margin:4px 0;padding-left:16px;position:relative;list-style:none}
+  .log-list li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid rgba(255,255,255,.07);padding:44px 0 56px}
+  .foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot-brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .foot-brand img{width:22px;height:22px;border-radius:6px}
+  .foot-note{font-size:12px;color:var(--muted-2);max-width:520px;line-height:1.7}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.on{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    header{padding:76px 0 64px}
+    section{padding:60px 0}
+    .grid{grid-template-columns:1fr}
+    .nav-link{display:none}
+    .phone{width:min(250px,80vw);height:480px}
+    .dl-card{padding:40px 22px}
+    .log-item{flex-wrap:wrap;gap:8px}
+    .log-ver,.log-date{min-width:0}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <img class="nav-logo" src="assets/icon.png" alt="Well Music">
+    <span class="nav-name">Well Music</span>
+    <span class="nav-spacer"></span>
+    <a class="nav-link" href="#features">特性</a>
+    <a class="nav-link" href="#preview">界面</a>
+    <a class="nav-link" href="#changelog">更新</a>
+    <a class="nav-cta" href="#download">下载</a>
+  </div>
+</nav>
+
+<header>
+  <div class="glow"></div>
+  <div class="glow2"></div>
+  <div class="wrap">
+    <img class="app-icon" src="assets/icon.png" alt="Well Music App Icon">
+    <h1>Well Music</h1>
+    <p class="tagline">把 Apple Music 的优雅，带到你的每一首歌。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载安装包
+      </a>
+      <a class="btn btn-ghost" href="#features">了解更多</a>
+    </div>
+    <p class="hero-meta">v3.2.0.400 · iOS 26+ · 未签名 IPA</p>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Features</div>
+      <h2 class="sec-title">为听歌这件事，认真到底。</h2>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <h3>逐字歌词</h3>
+        <p>逐字高亮跟随、弹性滚动与焦点动画，长句换行也不掉帧，沉浸感拉满。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3>多音源搜索</h3>
+        <p>支持自定义音源脚本，多个平台一起搜，自动匹配可用音质与播放地址。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15h18"/><path d="M8 3v18"/></svg>
+        </div>
+        <h3>Apple Music 风格</h3>
+        <p>大封面播放页、沉浸歌词、弹簧动效与半透明材质，熟悉的优雅一览无余。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 16h14"/></svg>
+        </div>
+        <h3>歌单与队列</h3>
+        <p>创建歌单、收藏歌曲、下一首播放与继续播放，播放队列随手管理。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m5 5 3 3"/><path d="M2 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+        </div>
+        <h3>发现页推荐</h3>
+        <p>每日推荐、私人漫游与心动模式，越听越懂你的口味。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m8 14 4-4 3 3 5-6"/></svg>
+        </div>
+        <h3>多平台音质</h3>
+        <p>音质角标清晰标注，支持到无损/高解析，耳朵说了算。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="preview" class="preview">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Design</div>
+      <h2 class="sec-title">一眼就懂的播放体验。</h2>
+    </div>
+    <div class="phones reveal">
+      <div class="phone">
+        <div class="screen scr-a">
+          <div class="cover"></div>
+          <div class="tr-title">夜航</div>
+          <div class="tr-artist">Well Music</div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <div class="controls">
+            <div class="ctrl"></div><div class="ctrl-main"></div><div class="ctrl"></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="screen scr-b">
+          <div class="lyric-block">
+            <div class="lyric-line">穿过城市的灯火</div>
+            <div class="lyric-line">风把耳机吹得很轻</div>
+            <div class="lyric-active">这一刻只剩我和你<br><span class="lyric-sub">和未完的旋律</span></div>
+            <div class="lyric-line">让时间慢下来</div>
+            <div class="lyric-line">再听一遍副歌</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="preview-caption">界面示意图 · 实际效果以 App 内为准</p>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="dl-card reveal">
+      <h2 class="dl-title">下载 Well Music</h2>
+      <p class="dl-sub">免费安装 · 未签名 IPA · 需要自签工具</p>
+      <a class="btn btn-primary dl-btn" href="download/WellMusicSwiftUI-3.2.0.400-unsigned.ipa" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载 IPA（v3.2.0.400）
+      </a>
+      <p class="dl-meta">版本 3.2.0.400 <span>·</span> 约 19.2 MB <span>·</span> iOS 26.0 及以上</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-no">STEP 01</div>
+          <h4>下载 IPA</h4>
+          <p>点击上方按钮下载安装包到电脑或手机。</p>
+        </div>
+        <div class="step">
+          <div class="step-no">STEP 02</div>
+          <h4>自签安装</h4>
+          <p>使用 AltStore、Sideloadly 等工具，用你的 Apple ID 签名安装。</p>
+        </div>
+        <div class="step">
+          <div class="step-no">STEP 03</div>
+          <h4>开始听歌</h4>
+          <p>安装完成后打开 App，配置音源即可开始播放。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="changelog" class="changelog">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:left;margin-bottom:24px">
+      <div class="sec-kicker">Changelog</div>
+      <h2 class="sec-title">最近更新</h2>
+    </div>
+    <div class="reveal">
+      <div class="log-item">
+        <div class="log-ver">3.2.0.400</div>
+        <div class="log-date">2026-12-08</div>
+        <ul class="log-list">
+          <li>恢复进度条 / 音量条拖动到两端的震动反馈（切歌不再误震）</li>
+        </ul>
+      </div>
+      <div class="log-item">
+        <div class="log-ver">3.2.0.398</div>
+        <div class="log-date">2026-12-07</div>
+        <ul class="log-list">
+          <li>发现页入口卡骨架改为一行，加载更清爽</li>
+          <li>相似歌手弹入动画对齐专辑卡片</li>
+          <li>新碟上架支持缩放转场，打开更顺滑</li>
+          <li>播放列表渐隐效果移至底部</li>
+        </ul>
+      </div>
+      <div class="log-item">
+        <div class="log-ver">3.2.0.392</div>
+        <div class="log-date">2026-12-07</div>
+        <ul class="log-list">
+          <li>逐字歌词恢复原版实现，滚动与高亮更稳</li>
+          <li>播放 / 暂停切换动效对齐标准播放器</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>
+      <div class="foot-brand"><img src="assets/icon.png" alt=""> Well Music</div>
+      <p class="foot-note" style="margin-top:12px">
+        本应用为第三方音乐播放器，与 Apple Inc. 无任何关联。所有音乐内容版权归各自平台及版权方所有，本应用不提供任何音乐内容，仅供学习与交流使用。
+      </p>
+    </div>
+    <p class="foot-note">© 2026 Well Music</p>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
