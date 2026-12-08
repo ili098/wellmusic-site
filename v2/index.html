@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Well Music — 音乐，本该如此优雅</title>
+<meta name="description" content="Well Music 是一款 Apple Music 风格的 iOS 第三方音乐客户端：逐字歌词、多音源搜索、原生 SwiftUI。">
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<style>
+  :root{
+    --bg:#050506;
+    --panel:rgba(255,255,255,.035);
+    --line:rgba(255,255,255,.08);
+    --text:#f5f5f7;
+    --muted:#98989f;
+    --muted2:#6b6b73;
+    --max:1120px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);overflow-x:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:60;backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+      background:rgba(5,5,6,.7);border-bottom:1px solid rgba(255,255,255,.055)}
+  .nav-in{max-width:var(--max);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:11px}
+  .nav-in img{width:26px;height:26px;border-radius:7px}
+  .nav-name{font-size:15.5px;font-weight:600;letter-spacing:.2px}
+  .sp{flex:1}
+  .nav-a{font-size:13.5px;color:var(--muted);margin-left:26px;transition:color .2s}
+  .nav-a:hover{color:#fff}
+  .nav-cta{margin-left:26px;font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;background:#fff;color:#000;transition:opacity .2s,transform .2s}
+  .nav-cta:hover{opacity:.92;transform:scale(1.03)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:120px 0 96px;text-align:center;overflow:hidden}
+  .hero-glow{position:absolute;left:50%;top:-300px;transform:translateX(-50%);width:1000px;height:640px;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(130,140,255,.13),transparent);filter:blur(30px)}
+  .hero-glow2{position:absolute;left:12%;bottom:-320px;width:720px;height:520px;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,120,180,.07),transparent);filter:blur(40px)}
+  .app-icon{width:104px;height:104px;border-radius:25px;box-shadow:0 24px 64px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);margin-bottom:32px}
+  h1.big{font-size:clamp(42px,7.4vw,84px);font-weight:700;letter-spacing:-.03em;line-height:1.04}
+  .hero-sub{margin:20px auto 0;max-width:620px;font-size:clamp(15px,1.9vw,19px);color:var(--muted);line-height:1.75}
+  .hero-btns{margin-top:36px;display:flex;gap:13px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;border-radius:999px;font-size:15px;font-weight:600;transition:transform .2s,opacity .2s,background .25s}
+  .btn-p{background:#fff;color:#000}
+  .btn-p:hover{transform:translateY(-1px) scale(1.02);opacity:.93}
+  .btn-g{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+  .btn-g:hover{background:rgba(255,255,255,.11)}
+  .btn svg{width:16px;height:16px}
+  .hero-meta{margin-top:22px;font-size:12.5px;color:var(--muted2);letter-spacing:.25px}
+  .hero-meta i{font-style:normal;margin:0 8px;opacity:.5}
+
+  /* ---------- section base ---------- */
+  section{padding:96px 0}
+  .kicker{font-size:12.5px;font-weight:600;letter-spacing:.16em;color:var(--muted2);text-transform:uppercase}
+  h2.sec{font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin-top:14px}
+  .sec-sub{margin-top:16px;font-size:clamp(14px,1.7vw,17px);color:var(--muted);max-width:640px;line-height:1.8}
+  .sec-head{text-align:center;margin-bottom:56px}
+  .sec-head .sec-sub{margin-left:auto;margin-right:auto}
+
+  /* ---------- hero shot (lyrics showcase) ---------- */
+  .showcase{margin-top:56px;position:relative}
+  .showcase-frame{
+    border-radius:26px;border:1px solid var(--line);overflow:hidden;
+    background:linear-gradient(160deg,#131318,#0a0a0e);
+    box-shadow:0 50px 120px rgba(0,0,0,.55);
+  }
+  /* 截图占位 */
+  .ph{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 0%,rgba(120,130,200,.10),transparent 70%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.014) 0 2px,transparent 2px 14px),
+      #0c0c10;
+    color:var(--muted2);text-align:center;
+  }
+  .ph .ph-ico{width:34px;height:34px;opacity:.35}
+  .ph .ph-t{font-size:13.5px;letter-spacing:.06em}
+  .ph .ph-d{font-size:11.5px;opacity:.6;letter-spacing:.03em}
+  .ph::after{content:"";position:absolute;inset:0;border:1px dashed rgba(255,255,255,.10);border-radius:inherit;pointer-events:none}
+
+  .showcase .ph{aspect-ratio:16/8.4}
+  .showcase-caption{display:flex;justify-content:center;gap:26px;margin-top:22px;flex-wrap:wrap}
+  .cap{font-size:12.5px;color:var(--muted2);letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+  .cap b{color:var(--muted);font-weight:500}
+  .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.28)}
+
+  /* ---------- feature mini cards ---------- */
+  .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+  .mini{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 20px;transition:transform .25s,border-color .25s}
+  .mini:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}
+  .mini h4{font-size:14.5px;font-weight:600;margin-bottom:7px}
+  .mini p{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  /* ---------- screenshot wall ---------- */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .shot{display:flex;flex-direction:column}
+  .shot-frame{
+    border-radius:22px;border:1px solid var(--line);overflow:hidden;
+    background:#0b0b0f;box-shadow:0 24px 60px rgba(0,0,0,.45);
+    transition:transform .3s ease,border-color .3s;
+  }
+  .shot:hover .shot-frame{transform:translateY(-4px);border-color:rgba(255,255,255,.16)}
+  .shot .ph{aspect-ratio:9/17.5}
+  .shot h3{font-size:16px;font-weight:600;margin-top:18px;letter-spacing:.1px}
+  .shot p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65}
+
+  /* ---------- feature panorama ---------- */
+  .pano{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:8px}
+  .pano-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+  .pano-card h3{font-size:16.5px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .pano-card h3 span{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;color:var(--muted);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);letter-spacing:.02em}
+
+  /* ---------- device ---------- */
+  .devices{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:8px}
+  .device{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 34px;text-align:center;min-width:170px}
+  .device .d-name{font-size:14px;font-weight:600}
+  .device .d-os{font-size:12px;color:var(--muted2);margin-top:5px;letter-spacing:.05em}
+
+  /* ---------- download ---------- */
+  .dl{border-radius:28px;border:1px solid rgba(255,255,255,.12);padding:56px 40px;text-align:center;position:relative;overflow:hidden;
+      background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025))}
+  .dl::before{content:"";position:absolute;left:50%;top:-160px;transform:translateX(-50%);width:640px;height:320px;
+    background:radial-gradient(closest-side,rgba(130,140,255,.16),transparent);pointer-events:none}
+  .dl h2{font-size:clamp(26px,3.6vw,38px);font-weight:700;letter-spacing:-.015em}
+  .dl .dl-sub{margin-top:12px;color:var(--muted);font-size:14.5px}
+  .dl .btn{margin-top:30px;font-size:16px;padding:16px 38px}
+  .btn-dis{background:rgba(255,255,255,.10);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.08);cursor:default}
+  .btn-dis:hover{transform:none;opacity:1}
+  .dl-meta{margin-top:16px;font-size:12.5px;color:var(--muted2);letter-spacing:.05em}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:38px;text-align:left}
+  .step{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);border-radius:15px;padding:17px}
+  .step .no{font-size:11px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.4)}
+  .step h4{font-size:13.5px;font-weight:600;margin:7px 0 4px}
+  .step p{font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid rgba(255,255,255,.06);padding:44px 0 56px;margin-top:10px}
+  .foot{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .brand img{width:22px;height:22px;border-radius:6px}
+  .note{font-size:12px;color:var(--muted2);max-width:560px;line-height:1.75;margin-top:12px}
+
+  /* ---------- reveal ---------- */
+  .rv{opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s ease}
+  .rv.on{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:980px){
+    .mini-grid{grid-template-columns:repeat(2,1fr)}
+    .shots{grid-template-columns:repeat(2,1fr)}
+    .pano{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .hero{padding:84px 0 70px}
+    section{padding:68px 0}
+    .shots{grid-template-columns:1fr;gap:34px}
+    .mini-grid{grid-template-columns:1fr}
+    .nav-a{display:none}
+    .steps{grid-template-columns:1fr}
+    .dl{padding:42px 22px}
+    .showcase .ph{aspect-ratio:9/15}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <img src="../assets/icon.png" alt="Well Music">
+    <span class="nav-name">Well Music</span>
+    <span class="sp"></span>
+    <a class="nav-a" href="#lyrics">歌词</a>
+    <a class="nav-a" href="#shots">截图</a>
+    <a class="nav-a" href="#features">功能</a>
+    <a class="nav-cta" href="#download">下载</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="wrap">
+    <img class="app-icon" src="../assets/icon.png" alt="Well Music">
+    <h1 class="big">音乐，<br>本该如此优雅。</h1>
+    <p class="hero-sub">Well Music 是一款 Apple Music 风格的 iOS 第三方音乐客户端。<br>逐字歌词、多音源搜索、原生 SwiftUI，把听歌这件事还给纯粹。</p>
+    <div class="hero-btns">
+      <a class="btn btn-p" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载安装包
+      </a>
+      <a class="btn btn-g" href="#shots">查看截图</a>
+    </div>
+    <p class="hero-meta">版本 3.2.0.400<i>·</i>iOS 26+<i>·</i>未签名 IPA</p>
+  </div>
+</header>
+
+<!-- ============ 歌词体验 ============ -->
+<section id="lyrics">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Lyrics</div>
+      <h2 class="sec">歌词，主角级的待遇。</h2>
+      <p class="sec-sub">逐字高亮、弹性滚动、焦点离场——歌词不再是歌词，而是另一场演出。</p>
+    </div>
+    <div class="showcase rv">
+      <div class="showcase-frame">
+        <div class="ph">
+          <svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div class="ph-t">歌词页大图（待替换）</div>
+          <div class="ph-d">建议：16:9 横版或宽幅歌词截图</div>
+        </div>
+      </div>
+      <div class="showcase-caption">
+        <span class="cap"><b>逐字高亮</b></span><span class="dot"></span>
+        <span class="cap"><b>弹簧滚动</b></span><span class="dot"></span>
+        <span class="cap"><b>长句换行</b></span><span class="dot"></span>
+        <span class="cap"><b>离场淡出</b></span>
+      </div>
+    </div>
+    <div class="mini-grid rv">
+      <div class="mini"><h4>逐字辉光</h4><p>当前字句渐亮，节奏踩在每一个字上。</p></div>
+      <div class="mini"><h4>弹性滚动</h4><p>换句如呼吸，自研弹簧参数，不抢拍也不拖拍。</p></div>
+      <div class="mini"><h4>长句换行</h4><p>再长的句子也不截断、不缩字号，呼吸感完整。</p></div>
+      <div class="mini"><h4>焦点离场</h4><p>离开视线的行快速淡出，只留下正在唱的那一句。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 应用截图 ============ -->
+<section id="shots">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Screenshots</div>
+      <h2 class="sec">每一处，都经得起细看。</h2>
+      <p class="sec-sub">从发现到播放，从搜索到歌单，界面全部按 Apple Music 的语言重绘。</p>
+    </div>
+    <div class="shots">
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">发现页截图</div><div class="ph-d">01-discover.png</div></div></div>
+        <h3>发现</h3>
+        <p>每日推荐、私人漫游与心动模式，打开就有好歌。</p>
+      </div>
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">播放页截图</div><div class="ph-d">02-player.png</div></div></div>
+        <h3>播放</h3>
+        <p>大封面、进度条与原生控制，一眼就懂。</p>
+      </div>
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">歌词页截图</div><div class="ph-d">03-lyrics.png</div></div></div>
+        <h3>歌词</h3>
+        <p>逐字高亮的沉浸歌词，长句也从容。</p>
+      </div>
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">搜索页截图</div><div class="ph-d">04-search.png</div></div></div>
+        <h3>搜索</h3>
+        <p>多平台一起搜，音质角标清清楚楚。</p>
+      </div>
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">歌单页截图</div><div class="ph-d">05-playlist.png</div></div></div>
+        <h3>歌单</h3>
+        <p>收藏、创建与同步，你的音乐井井有条。</p>
+      </div>
+      <div class="shot rv">
+        <div class="shot-frame"><div class="ph"><div class="ph-t">播放队列截图</div><div class="ph-d">06-queue.png</div></div></div>
+        <h3>播放队列</h3>
+        <p>下一首播放、继续播放，顺序随手掌握。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 功能全景 ============ -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Features</div>
+      <h2 class="sec">功能，一应俱全。</h2>
+      <p class="sec-sub">从发现音乐到离线管理，你要的都在。</p>
+    </div>
+    <div class="pano rv">
+      <div class="pano-card">
+        <h3><span></span>播放与歌词</h3>
+        <div class="tags">
+          <span class="tag">逐字歌词</span><span class="tag">沉浸歌词页</span><span class="tag">大封面播放页</span>
+          <span class="tag">进度拖动</span><span class="tag">音量控制</span><span class="tag">后台播放</span>
+          <span class="tag">迷你播放器</span><span class="tag">锁屏控制</span>
+        </div>
+      </div>
+      <div class="pano-card">
+        <h3><span></span>发现与推荐</h3>
+        <div class="tags">
+          <span class="tag">每日推荐</span><span class="tag">私人漫游</span><span class="tag">心动模式</span>
+          <span class="tag">相似歌手</span><span class="tag">新碟上架</span><span class="tag">推荐歌单</span>
+        </div>
+      </div>
+      <div class="pano-card">
+        <h3><span></span>歌单与队列</h3>
+        <div class="tags">
+          <span class="tag">创建歌单</span><span class="tag">收藏歌曲</span><span class="tag">下一首播放</span>
+          <span class="tag">继续播放</span><span class="tag">播放队列</span><span class="tag">歌单同步</span>
+        </div>
+      </div>
+      <div class="pano-card">
+        <h3><span></span>音源与音质</h3>
+        <div class="tags">
+          <span class="tag">多音源搜索</span><span class="tag">音源脚本</span><span class="tag">音质角标</span>
+          <span class="tag">高品质播放</span><span class="tag">音源切换</span>
+        </div>
+      </div>
+      <div class="pano-card">
+        <h3><span></span>数据与设置</h3>
+        <div class="tags">
+          <span class="tag">缓存管理</span><span class="tag">数据备份</span><span class="tag">深色主题</span>
+          <span class="tag">自定义首页</span>
+        </div>
+      </div>
+      <div class="pano-card">
+        <h3><span></span>体验细节</h3>
+        <div class="tags">
+          <span class="tag">原生 SwiftUI</span><span class="tag">弹簧动效</span><span class="tag">触感反馈</span>
+          <span class="tag">自适应布局</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 设备 ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Devices</div>
+      <h2 class="sec">各种设备，一样畅听。</h2>
+    </div>
+    <div class="devices rv">
+      <div class="device"><div class="d-name">iPhone</div><div class="d-os">iOS 26+</div></div>
+      <div class="device"><div class="d-name">iPad</div><div class="d-os">兼容运行</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 下载 ============ -->
+<section id="download">
+  <div class="wrap">
+    <div class="dl rv">
+      <h2>下载 Well Music</h2>
+      <p class="dl-sub">安装包即将开放 · 敬请期待</p>
+      <span class="btn btn-dis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        即将开放
+      </span>
+      <p class="dl-meta">版本 3.2.0.400 · iOS 26.0 及以上</p>
+      <div class="steps">
+        <div class="step"><div class="no">STEP 01</div><h4>下载 IPA</h4><p>下载安装包到电脑或手机。</p></div>
+        <div class="step"><div class="no">STEP 02</div><h4>自签安装</h4><p>使用 AltStore、Sideloadly 等工具签名安装。</p></div>
+        <div class="step"><div class="no">STEP 03</div><h4>开始听歌</h4><p>配置音源，开始播放。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="brand"><img src="../assets/icon.png" alt=""> Well Music</div>
+      <p class="note">本应用为第三方音乐客户端，与 Apple Inc. 无任何关联。所有音乐内容版权归各自平台及版权方所有，本应用不提供任何音乐内容，仅供学习与交流使用。</p>
+    </div>
+    <p class="note" style="margin-top:0">© 2026 Well Music</p>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  },{threshold:.1,rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  // 静态预览：?static=1 时跳过渐入（便于截图）
+  if (new URLSearchParams(location.search).get('static') === '1') {
+    document.querySelectorAll('.rv').forEach(el=>el.classList.add('on'));
+  }
+</script>
+</body>
+</html>
