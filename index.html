@@ -1,435 +1,1028 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Well Music — 为热爱而生的第三方音乐播放器</title>
-<meta name="description" content="Well Music 是一款 iOS 第三方音乐播放器，支持逐字歌词、多音源搜索、Apple Music 风格界面，安装包免费下载。">
-<meta property="og:title" content="Well Music">
-<meta property="og:description" content="逐字歌词 · 多音源 · Apple Music 风格界面">
-<meta property="og:type" content="website">
-<link rel="icon" type="image/png" href="assets/icon.png">
-<link rel="apple-touch-icon" href="assets/icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<title>Well Music — 让云音乐也有极致视觉与更强曲库</title>
+<meta name="description" content="第三方网易云音乐客户端，以原生 SwiftUI 与 iOS 26 液体玻璃设计语言构建——从逐字歌词、界面 UI 到多平台搜索，把完整的听歌体验融入你的日常。">
 <style>
-  :root{
-    --bg:#050506;
-    --bg-soft:#0d0d10;
-    --card:rgba(255,255,255,.045);
-    --card-line:rgba(255,255,255,.09);
-    --text:#f5f5f7;
-    --muted:#98989f;
-    --muted-2:#6e6e76;
-    --accent:#ffffff;
-    --radius:22px;
-    --max:1080px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  ::selection{background:rgba(255,255,255,.18)}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+/* =========================================================
+   骨架 / 视觉：MeloX（44px 细导航 · #ec4141 · 横向货架）
+   文案 / 节奏：LyricsBlossom（编号小节 · 克制的长句）
+   媒体：真实录屏（静音 · 自动循环 · 可暂停）
+   ========================================================= */
+:root{
+  color-scheme:light;
+  --melo:#ec4141;
+  --melo-deep:#d5272b;
+  --ink:#1d1d1f;
+  --body:#6e6e73;
+  --sub:#49494c;
+  --faint:#86868b;
+  --bg-gray:#f5f5f7;
+  --chip:#e8e8ed;
+  --border:rgba(0,0,0,.08);
+  --border-soft:rgba(0,0,0,.06);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:#fff;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 
-  /* ---------- nav ---------- */
-  nav{
-    position:sticky;top:0;z-index:50;
-    backdrop-filter:saturate(180%) blur(20px);
-    -webkit-backdrop-filter:saturate(180%) blur(20px);
-    background:rgba(5,5,6,.72);
-    border-bottom:1px solid rgba(255,255,255,.06);
-  }
-  .nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:12px}
-  .nav-logo{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-  .nav-name{font-size:16px;font-weight:600;letter-spacing:.2px}
-  .nav-spacer{flex:1}
-  .nav-link{font-size:14px;color:var(--muted);margin-left:22px;transition:color .2s}
-  .nav-link:hover{color:var(--text)}
-  .nav-cta{
-    margin-left:22px;font-size:13.5px;font-weight:600;
-    padding:8px 16px;border-radius:999px;background:#fff;color:#000;
-    transition:transform .2s,opacity .2s;
-  }
-  .nav-cta:hover{transform:scale(1.04);opacity:.92}
+.wrap{max-width:1152px;margin:0 auto;padding:0 24px}
 
-  /* ---------- hero ---------- */
-  header{position:relative;padding:110px 0 90px;text-align:center;overflow:hidden}
-  .glow{
-    position:absolute;left:50%;top:-260px;transform:translateX(-50%);
-    width:900px;height:620px;pointer-events:none;
-    background:radial-gradient(closest-side,rgba(120,130,255,.16),rgba(120,130,255,0));
-    filter:blur(20px);
-  }
-  .glow2{
-    position:absolute;left:15%;bottom:-300px;
-    width:700px;height:500px;pointer-events:none;
-    background:radial-gradient(closest-side,rgba(255,120,180,.08),rgba(255,120,180,0));
-    filter:blur(30px);
-  }
-  .app-icon{
-    width:108px;height:108px;border-radius:26px;
-    box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);
-    margin-bottom:34px;
-    position:relative;
-  }
-  h1{font-size:clamp(44px,7vw,76px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
-  .tagline{
-    margin-top:18px;font-size:clamp(17px,2.2vw,21px);
-    color:var(--muted);font-weight:400;letter-spacing:.1px;
-  }
-  .hero-cta{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-  .btn{
-    display:inline-flex;align-items:center;gap:9px;
-    padding:14px 28px;border-radius:999px;font-size:15.5px;font-weight:600;
-    transition:transform .2s,opacity .2s,background .2s;
-  }
-  .btn-primary{background:#fff;color:#000}
-  .btn-primary:hover{transform:translateY(-1px) scale(1.02);opacity:.93}
-  .btn-ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.1)}
-  .btn-ghost:hover{background:rgba(255,255,255,.11)}
-  .btn-disabled{background:rgba(255,255,255,.10);color:rgba(255,255,255,.5);cursor:default;border:1px solid rgba(255,255,255,.08)}
-  .btn-disabled:hover{transform:none;opacity:1}
-  .btn svg{width:17px;height:17px}
-  .hero-meta{margin-top:22px;font-size:13px;color:var(--muted-2);letter-spacing:.3px}
+/* ================= 导航 44px ================= */
+header.topbar{
+  position:fixed;inset:0 0 auto 0;z-index:50;height:44px;
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+.topbar-in{
+  max-width:1024px;margin:0 auto;padding:0 20px;height:44px;
+  display:flex;align-items:center;justify-content:flex-start;
+}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-mark{width:20px;height:20px;border-radius:5px;background:var(--melo);display:grid;place-items:center}
+.logo-mark--img{width:22px;height:22px;background:none;object-fit:cover;border-radius:6px}
+.logo-mark svg{width:11px;height:11px}
+.logo b{
+  font-size:14px;font-weight:600;letter-spacing:-.01em;
+  color:var(--ink);font-family:inherit;
+}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:12.5px;color:var(--sub);margin-left:auto}
+.nav-links a{white-space:nowrap;transition:color .2s}
+.nav-links a:hover{color:var(--melo)}
+.nav-dl{
+  display:none;background:#111;color:#fff;
+  padding:5px 13px;border-radius:999px;font-size:12px;font-weight:600;
+  transition:background .2s;
+}
+.nav-dl:hover{background:#000}
+.nav-tools{display:flex;align-items:center;gap:16px;margin-left:26px}
+.hero-plat{
+  margin-top:22px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+  font-size:12.5px;color:var(--faint);
+}
+.hero-plat .sep{color:var(--border);font-style:normal}
+.hero-plat .beta{
+  border:1px solid var(--border);border-radius:999px;
+  padding:2px 9px;font-size:11px;color:var(--sub);
+}
+/* ================= Hero ================= */
+#top{max-width:1152px;margin:0 auto;padding:132px 24px 0;text-align:left}
+.hero-grid{
+  display:grid;grid-template-columns:1fr auto;
+  gap:clamp(36px,5vw,80px);align-items:center;
+}
+.hero-copy{grid-column:1;grid-row:1;max-width:620px}
+.hero-phone{grid-column:2;grid-row:1}
+.eyebrow{
+  font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--melo);margin-bottom:22px;
+}
+h1{
+  font-size:clamp(38px,5.2vw,70px);
+  line-height:1.1;letter-spacing:-.045em;font-weight:650;
+  color:var(--ink);
+}
+h1 .dim{color:var(--faint)}
+.hero-intro{
+  margin:26px 0 0;max-width:520px;
+  font-size:16.5px;line-height:1.85;color:var(--body);
+}
+.hero-actions{
+  margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:flex-start;gap:12px 22px;
+}
+.btn-melo{
+  display:inline-flex;align-items:center;gap:8px;
+  border-radius:999px;background:#111;color:#fff;
+  padding:13px 26px;font-size:14px;font-weight:600;
+  transition:background .2s,transform .2s;
+}
+.btn-melo:hover{background:#000;transform:translateY(-1px)}
+.btn-melo svg{width:13px;height:13px}
+.link-melo{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--melo)}
+.link-melo:hover{text-decoration:underline}
 
-  /* ---------- features ---------- */
-  section{padding:84px 0}
-  .sec-head{text-align:center;margin-bottom:56px}
-  .sec-kicker{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--muted-2);text-transform:uppercase}
-  .sec-title{font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.015em;margin-top:12px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .card{
-    background:var(--card);border:1px solid var(--card-line);
-    border-radius:var(--radius);padding:30px 26px;
-    transition:transform .25s ease,border-color .25s ease,background .25s ease;
-  }
-  .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
-  .card-icon{
-    width:44px;height:44px;border-radius:13px;
-    display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);
-    margin-bottom:20px;
-  }
-  .card-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .card h3{font-size:17px;font-weight:600;margin-bottom:8px;letter-spacing:.1px}
-  .card p{font-size:14px;color:var(--muted);line-height:1.65}
+.hero-phone{margin:0;display:flex;flex-direction:column;align-items:center}
+.hero-phone img{
+  width:min(310px,80vw);height:auto;border-radius:26px;
+  box-shadow:0 34px 68px -28px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.05);
+}
+.caption{margin-top:18px;text-align:center;font-size:12px;color:var(--faint)}
 
-  /* ---------- preview ---------- */
-  .preview{position:relative;overflow:hidden}
-  .phones{display:flex;gap:26px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
-  .phone{
-    width:250px;height:520px;border-radius:38px;
-    background:linear-gradient(165deg,#141419,#0b0b0e);
-    border:1px solid rgba(255,255,255,.1);
-    box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03);
-    padding:16px;position:relative;
-  }
-  .phone::before{
-    content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);
-    width:86px;height:24px;border-radius:14px;background:#000;
-    border:1px solid rgba(255,255,255,.06);
-  }
-  .screen{height:100%;border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
-  .scr-a{background:linear-gradient(180deg,#2a2b36,#101015 60%,#0a0a0d)}
-  .scr-b{background:linear-gradient(180deg,#0d0d12,#15151c)}
-  .cover{
-    margin:54px 14px 0;aspect-ratio:1/1;border-radius:14px;
-    background:linear-gradient(140deg,#7a7f9a,#2f3140 55%,#191a22);
-    box-shadow:0 18px 36px rgba(0,0,0,.45);position:relative;overflow:hidden;
-  }
-  .cover::after{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 45%);
-  }
-  .tr-title{margin:16px 16px 0;font-size:13.5px;font-weight:600;color:#f2f2f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tr-artist{margin:3px 16px 0;font-size:11.5px;color:#8b8b93}
-  .progress-track{margin:18px 16px 0;height:3px;border-radius:2px;background:rgba(255,255,255,.14);position:relative}
-  .progress-fill{position:absolute;left:0;top:0;bottom:0;width:42%;border-radius:2px;background:#fff}
-  .controls{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:18px}
-  .ctrl{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.24)}
-  .ctrl-main{width:42px;height:42px;border-radius:50%;background:#fff;position:relative}
-  .ctrl-main::after{
-    content:"";position:absolute;left:16px;top:12px;
-    border-left:12px solid #000;border-top:8px solid transparent;border-bottom:8px solid transparent;
-  }
-  .lyric-block{margin-top:44px;padding:0 18px;text-align:center}
-  .lyric-line{font-size:11px;color:#585862;margin:12px 0;transition:color .3s}
-  .lyric-active{font-size:16px;font-weight:700;color:#fff;line-height:1.45;letter-spacing:.2px}
-  .lyric-sub{font-size:12px;color:#9a9aa4;margin-top:2px}
-  .preview-caption{text-align:center;margin-top:34px;font-size:12.5px;color:var(--muted-2)}
 
-  /* ---------- download ---------- */
-  .dl-card{
-    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
-    border:1px solid rgba(255,255,255,.12);
-    border-radius:28px;padding:52px 40px;text-align:center;
-    position:relative;overflow:hidden;
-  }
-  .dl-card::before{
-    content:"";position:absolute;left:50%;top:-140px;transform:translateX(-50%);
-    width:600px;height:300px;
-    background:radial-gradient(closest-side,rgba(120,130,255,.18),transparent);
-    pointer-events:none;
-  }
-  .dl-title{font-size:clamp(26px,3.4vw,36px);font-weight:700;letter-spacing:-.01em}
-  .dl-sub{margin-top:10px;color:var(--muted);font-size:15px}
-  .dl-btn{margin-top:32px;font-size:16.5px;padding:16px 40px}
-  .dl-meta{margin-top:18px;font-size:13px;color:var(--muted-2);letter-spacing:.2px}
-  .dl-meta span{margin:0 7px}
-  .steps{
-    margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left;
-  }
-  .step{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:18px}
-  .step-no{font-size:12px;font-weight:700;color:#fff;opacity:.45;letter-spacing:.1em}
-  .step h4{font-size:14px;font-weight:600;margin:8px 0 5px}
-  .step p{font-size:12.5px;color:var(--muted);line-height:1.6}
+/* ================= 通用 ================= */
+section{scroll-margin-top:96px}
+.sec{padding:120px 0}
+.sec--divided{border-top:1px solid var(--border-soft)}
+.sec-head{max-width:660px;margin-bottom:64px}
+.sec-head .eyebrow{margin-bottom:22px}
+h2{
+  font-size:clamp(34px,4.6vw,60px);
+  line-height:1.1;letter-spacing:-.045em;font-weight:650;
+}
+h2 .dim{color:var(--faint)}
+.sec-lead{
+  margin-top:26px;max-width:470px;
+  font-size:16px;line-height:1.95;color:var(--body);
+}
+.sec-note{
+  margin-top:16px;font-size:13px;line-height:1.8;color:var(--faint);
+  padding-left:12px;border-left:2px solid var(--chip);
+}
+.kicker{
+  font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:18px;
+}
+.arrow-link{
+  display:inline-flex;align-items:center;gap:7px;
+  margin-top:26px;font-size:14px;font-weight:600;color:var(--ink);
+  transition:gap .2s;
+}
+.arrow-link:hover{gap:11px}
+.arrow-link .ar{color:var(--melo);font-size:13px}
 
-  /* ---------- changelog ---------- */
-  .changelog{border-top:1px solid rgba(255,255,255,.07)}
-  .log-item{display:flex;gap:28px;padding:26px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-  .log-ver{font-size:15px;font-weight:700;min-width:110px;color:#fff}
-  .log-date{font-size:12.5px;color:var(--muted-2);min-width:96px;padding-top:3px}
-  .log-list{flex:1;font-size:14px;color:var(--muted)}
-  .log-list li{margin:4px 0;padding-left:16px;position:relative;list-style:none}
-  .log-list li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}
+.band{background:var(--bg-gray)}
 
-  /* ---------- footer ---------- */
-  footer{border-top:1px solid rgba(255,255,255,.07);padding:44px 0 56px}
-  .foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
-  .foot-brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
-  .foot-brand img{width:22px;height:22px;border-radius:6px}
-  .foot-note{font-size:12px;color:var(--muted-2);max-width:520px;line-height:1.7}
+.sec-head--center{
+  max-width:none;margin-left:auto;margin-right:auto;
+  text-align:center;margin-bottom:48px;
+}
+.sec-head--center .sec-lead{margin-left:auto;margin-right:auto;max-width:640px}
 
-  /* ---------- reveal ---------- */
-  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-  .reveal.on{opacity:1;transform:none}
+/* ================= 歌词特性卡 ================= */
+#lyric-detail{padding-top:0;padding-bottom:110px}
+.feat-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  padding-top:52px;
+}
+.feat{
+  background:var(--bg-gray);
+  border-radius:16px;
+  padding:26px 26px 28px;
+  transition:background .4s var(--ease),transform .4s var(--ease);
+}
+.feat:hover{background:#efeff2;transform:translateY(-2px)}
+.feat h4{
+  font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink);
+  margin-bottom:9px;
+}
+.feat p{font-size:13.5px;line-height:1.75;color:var(--body)}
 
-  /* ---------- responsive ---------- */
-  @media (max-width:900px){
-    .grid{grid-template-columns:repeat(2,1fr)}
-    .steps{grid-template-columns:1fr}
+@media (max-width:980px){
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:620px){
+  .feat-grid{grid-template-columns:1fr;gap:12px}
+  .feat{padding:22px 22px 24px;border-radius:14px}
+}
+
+/* ================= 核心功能 ================= */
+.core-head{
+  text-align:center;
+  max-width:640px;margin:0 auto 64px;
+}
+.core-head .eyebrow{margin-bottom:18px}
+.core-head h2{margin:0;font-size:clamp(28px,3.6vw,50px);line-height:1.22;letter-spacing:-.035em}
+.core-lead{
+  margin:22px auto 0;max-width:560px;
+  font-size:15.5px;line-height:1.9;color:var(--body);
+}
+.core-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(40px,5vw,68px) clamp(40px,6vw,96px);
+  max-width:960px;margin:0 auto;
+}
+.core-item p{
+  font-size:14.5px;line-height:2;color:var(--body);
+  margin:0;
+}
+.core-item p b{font-weight:650;color:var(--ink)}
+.core-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;margin-bottom:20px;
+  color:var(--ink);
+}
+.core-icon svg{width:26px;height:26px}
+
+@media (max-width:820px){
+  .core-grid{grid-template-columns:1fr;gap:36px;max-width:none}
+  .core-head{margin-bottom:44px}
+  .core-icon{margin-bottom:16px}
+}
+
+/* ================= 即将发布 macOS ================= */
+.mac-soon{padding-top:0;padding-bottom:120px}
+.mac-card{
+  text-align:center;
+  max-width:640px;margin:0 auto;
+  padding:56px 40px 60px;
+  border-radius:24px;
+  background:var(--bg-gray);
+}
+.mac-card__icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:52px;height:52px;margin-bottom:24px;
+  border-radius:14px;background:#fff;color:var(--ink);
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.18);
+}
+.mac-card__icon svg{width:26px;height:26px}
+.mac-card .eyebrow{margin-bottom:16px}
+.mac-card h2{font-size:clamp(26px,3.2vw,38px);line-height:1.22;letter-spacing:-.03em;margin:0}
+.mac-lead{
+  margin:18px auto 0;max-width:440px;
+  font-size:14.5px;line-height:1.9;color:var(--body);
+}
+.mac-badge{
+  display:inline-block;margin-top:26px;
+  padding:9px 18px;border-radius:999px;
+  background:#fff;color:var(--ink);
+  font-size:12.5px;font-weight:600;
+  box-shadow:0 2px 10px -4px rgba(0,0,0,.16);
+}
+@media (max-width:620px){
+  .mac-card{padding:44px 24px 48px;border-radius:20px}
+}
+
+/* ================= 应用截图 ================= */
+#shots{background:#fff;padding:0}
+.shots-head{
+  padding:120px 0 56px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;
+}
+.shots-head .eyebrow{margin-bottom:18px}
+.shots-head h2{margin:0}
+.shots-head--center{justify-content:center;text-align:center}
+.shots-head--center > div{margin:0 auto}
+
+.shots-scroll{position:relative;height:200vh}
+.shots-sticky{
+  position:sticky;top:0;
+  height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+.shots-track{
+  display:flex;align-items:flex-start;
+  gap:clamp(16px,1.8vw,26px);
+  padding-left:max(24px,calc((100vw - 1152px)/2 + 24px));
+  padding-right:24px;
+  will-change:transform;
+  transform:translate3d(0,0,0);
+}
+.shot-card{
+  margin:0;flex:0 0 auto;
+  width:clamp(214px,23vw,282px);
+  display:flex;flex-direction:column;
+}
+.shot-card__frame{
+  display:block;border-radius:26px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 52px -22px rgba(0,0,0,.30),0 0 0 1px rgba(0,0,0,.055);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.shot-card__frame img{width:100%;height:auto;display:block}
+.shot-card:hover .shot-card__frame{
+  transform:translateY(-8px);
+  box-shadow:0 34px 62px -22px rgba(0,0,0,.36),0 0 0 1px rgba(0,0,0,.08);
+}
+.shot-card figcaption{margin-top:18px;padding-right:10px}
+.shot-card figcaption b{
+  display:block;font-size:14px;font-weight:650;letter-spacing:-.01em;
+  color:var(--ink);margin-bottom:6px;
+}
+.shot-card figcaption span{
+  display:block;font-size:12.5px;line-height:1.75;color:var(--faint);
+}
+
+@media (max-width:820px){
+  .shots-head{padding:76px 0 32px}
+  .shots-scroll{height:auto!important}
+  .shots-sticky{position:static;height:auto;justify-content:flex-start;padding:0}
+  .shots-track{
+    overflow-x:auto;
+    padding:4px 20px 22px;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
   }
-  @media (max-width:640px){
-    header{padding:76px 0 64px}
-    section{padding:60px 0}
-    .grid{grid-template-columns:1fr}
-    .nav-link{display:none}
-    .phone{width:min(250px,80vw);height:480px}
-    .dl-card{padding:40px 22px}
-    .log-item{flex-wrap:wrap;gap:8px}
-    .log-ver,.log-date{min-width:0}
-  }
+  .shots-track::-webkit-scrollbar{display:none}
+  .shot-card{width:min(68vw,250px);scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){
+  .shots-scroll{height:auto!important}
+  .shots-sticky{position:static;height:auto;overflow:visible}
+  .shots-track{overflow-x:auto;padding:4px 24px 22px}
+}
+
+/* ================= 歌词体验 ================= */
+#lyrics .sec-head{max-width:none}
+.lyric-exp{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(18px,2.2vw,26px);align-items:start;margin-top:0;
+}
+.lyric-exp .vwrap{background:#111}
+
+/* ================= 视频组 ================= */
+#demos{background:#fff}
+.vgroup{padding:72px 0}
+.vgroup + .vgroup{border-top:1px solid var(--border-soft)}
+.vgroup-head{max-width:540px;margin-bottom:44px}
+.vgroup-head h3{
+  font-size:clamp(24px,2.8vw,34px);line-height:1.2;
+  letter-spacing:-.03em;font-weight:650;margin-bottom:16px;
+}
+.vgroup-head p{font-size:15.5px;line-height:1.95;color:var(--body)}
+
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.vgrid--4{grid-template-columns:repeat(4,1fr);gap:20px}
+.vgroup > .vgrid{max-width:none;margin-top:0}
+
+.vgroup--split .vgroup-inner{
+  display:grid;grid-template-columns:.85fr 1.15fr;
+  gap:72px;align-items:center;
+}
+.vgroup--split .vgroup-head{margin-bottom:0;max-width:none}
+.vgroup--split .vgrid{grid-template-columns:repeat(2,1fr);gap:20px}
+.vgroup--split .vgrid--one{grid-template-columns:1fr;max-width:400px;margin:0 auto;width:100%}
+.vgroup--split.rev .vgroup-head{order:2}
+.vitem{min-width:0}
+.vwrap{
+  position:relative;border-radius:20px;overflow:hidden;background:#111;
+  aspect-ratio:1180/2556;
+  box-shadow:0 20px 44px -24px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.vitem:hover .vwrap{transform:translateY(-5px);box-shadow:0 28px 54px -26px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.08)}
+.vwrap video,
+.vwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.vbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:12px;padding:9px 10px 9px 13px;
+  background:#fff;border:1px solid var(--border-soft);border-radius:12px;
+}
+.vbar .vt{font-size:12px;line-height:1.5;color:var(--body)}
+.vbtn{
+  flex-shrink:0;font-size:11px;font-weight:600;color:var(--sub);
+  background:var(--bg-gray);border:1px solid var(--border);
+  border-radius:999px;padding:4px 10px;transition:.18s;white-space:nowrap;
+}
+.vbtn:hover{background:#eaeaee;color:var(--ink)}
+
+/* ================= 页脚 ================= */
+footer{border-top:1px solid var(--border-soft);padding:44px 0 60px}
+.foot-in{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+.foot-links{display:flex;gap:24px;font-size:12.5px;color:var(--body)}
+.foot-links a:hover{color:var(--melo)}
+.foot-legal{
+  margin-top:32px;padding-top:22px;border-top:1px solid var(--border-soft);
+  font-size:11.5px;line-height:1.95;color:#a1a1a6;max-width:820px;
+}
+.foot-legal b{font-weight:600;color:var(--body)}
+
+/* ================= 弹层 ================= */
+.foot-links button{
+  font:inherit;color:var(--body);background:none;border:0;padding:0;cursor:pointer;
+  transition:color .2s;
+}
+.foot-links button:hover{color:var(--melo)}
+
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px}
+.modal[hidden]{display:none}
+.modal__mask{position:absolute;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(4px)}
+.modal__panel{
+  position:relative;width:min(640px,100%);max-height:min(78vh,720px);
+  overflow:auto;background:#fff;border-radius:20px;
+  padding:36px 36px 32px;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.4);
+  animation:modalIn .32s var(--ease);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.modal__close{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;
+  border:0;background:var(--bg-gray);color:var(--sub);cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.modal__close:hover{background:#e8e8ed;color:var(--ink)}
+.modal__close svg{width:15px;height:15px}
+.modal__title{
+  font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--ink);
+  margin:0 0 20px;
+}
+.modal__body{font-size:14px;line-height:1.95;color:var(--body)}
+.modal__body h4{
+  font-size:14px;font-weight:650;color:var(--ink);
+  margin:22px 0 8px;
+}
+.modal__body h4:first-child{margin-top:0}
+.modal__body p{margin:0 0 12px}
+.modal__body ul{margin:0 0 12px;padding-left:18px}
+.modal__body li{margin-bottom:6px}
+.modal__body code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;background:var(--bg-gray);
+  padding:2px 6px;border-radius:5px;
+}
+
+/* ================= 内测提示 ================= */
+.beta-toast{
+  position:fixed;left:50%;bottom:48px;transform:translate(-50%,14px);
+  z-index:300;pointer-events:none;
+  padding:12px 22px;border-radius:999px;
+  background:rgba(29,29,31,.92);color:#fff;
+  font-size:13.5px;font-weight:500;letter-spacing:.01em;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.5);
+  opacity:0;visibility:hidden;
+  transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s;
+}
+.beta-toast.is-on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* ================= 揭示 ================= */
+.reveal{transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.js .reveal{opacity:0;transform:translateY(26px)}
+.reveal.in{opacity:1;transform:none}
+
+/* ================= 响应式 ================= */
+@media (min-width:640px){ .nav-dl{display:inline-flex} }
+@media (max-width:820px){
+  .nav-links{display:none}
+  #top{padding-top:108px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-phone{grid-column:1;grid-row:2}
+  .hero-copy{grid-column:1;grid-row:1;max-width:none}
+  .sec{padding:76px 0}
+  .vgrid,.vgrid--4{grid-template-columns:repeat(2,1fr);gap:18px}
+  .vgroup--split .vgroup-inner{grid-template-columns:1fr;gap:34px}
+  .vgroup--split .vgrid{max-width:520px;margin:0 auto}
+  .vgroup--split.rev .vgroup-head{order:0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  h1{letter-spacing:-.035em}
+  .hero-phone img{border-radius:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.001ms!important;animation-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-inner">
-    <img class="nav-logo" src="assets/icon.png" alt="Well Music">
-    <span class="nav-name">Well Music</span>
-    <span class="nav-spacer"></span>
-    <a class="nav-link" href="#features">特性</a>
-    <a class="nav-link" href="#preview">界面</a>
-    <a class="nav-link" href="#changelog">更新</a>
-    <a class="nav-cta" href="#download">下载</a>
-  </div>
-</nav>
-
-<header>
-  <div class="glow"></div>
-  <div class="glow2"></div>
-  <div class="wrap">
-    <img class="app-icon" src="assets/icon.png" alt="Well Music App Icon">
-    <h1>Well Music</h1>
-    <p class="tagline">把 Apple Music 的优雅，带到你的每一首歌。</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        下载安装包
-      </a>
-      <a class="btn btn-ghost" href="#features">了解更多</a>
+<!-- ==================== 导航 ==================== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a href="#top" class="logo">
+      <img class="logo-mark logo-mark--img" src="images/icon-64.png" alt="" width="22" height="22">
+      <b>Well Music</b>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#lyrics">播放视觉</a>
+      <a href="#demos">动态封面</a>
+      <a href="#shots">预览界面</a>
+      <a href="#core">核心功能</a>
+      <a href="#mac">macOS</a>
+    </nav>
+    <div class="nav-tools">
+      <button type="button" class="nav-dl" id="nav-beta">即将内测</button>
     </div>
-    <p class="hero-meta">v3.2.0.400 · iOS 26+ · 未签名 IPA</p>
   </div>
 </header>
 
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-kicker">Features</div>
-      <h2 class="sec-title">为听歌这件事，认真到底。</h2>
-    </div>
-    <div class="grid">
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        </div>
-        <h3>逐字歌词</h3>
-        <p>逐字高亮跟随、弹性滚动与焦点动画，长句换行也不掉帧，沉浸感拉满。</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        </div>
-        <h3>多音源搜索</h3>
-        <p>支持自定义音源脚本，多个平台一起搜，自动匹配可用音质与播放地址。</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15h18"/><path d="M8 3v18"/></svg>
-        </div>
-        <h3>Apple Music 风格</h3>
-        <p>大封面播放页、沉浸歌词、弹簧动效与半透明材质，熟悉的优雅一览无余。</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 16h14"/></svg>
-        </div>
-        <h3>歌单与队列</h3>
-        <p>创建歌单、收藏歌曲、下一首播放与继续播放，播放队列随手管理。</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m5 5 3 3"/><path d="M2 12h4"/><circle cx="12" cy="12" r="4"/></svg>
-        </div>
-        <h3>发现页推荐</h3>
-        <p>每日推荐、私人漫游与心动模式，越听越懂你的口味。</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m8 14 4-4 3 3 5-6"/></svg>
-        </div>
-        <h3>多平台音质</h3>
-        <p>音质角标清晰标注，支持到无损/高解析，耳朵说了算。</p>
-      </div>
-    </div>
-  </div>
-</section>
+<main>
 
-<section id="preview" class="preview">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-kicker">Design</div>
-      <h2 class="sec-title">一眼就懂的播放体验。</h2>
-    </div>
-    <div class="phones reveal">
-      <div class="phone">
-        <div class="screen scr-a">
-          <div class="cover"></div>
-          <div class="tr-title">夜航</div>
-          <div class="tr-artist">Well Music</div>
-          <div class="progress-track"><div class="progress-fill"></div></div>
-          <div class="controls">
-            <div class="ctrl"></div><div class="ctrl-main"></div><div class="ctrl"></div>
-          </div>
-        </div>
-      </div>
-      <div class="phone">
-        <div class="screen scr-b">
-          <div class="lyric-block">
-            <div class="lyric-line">穿过城市的灯火</div>
-            <div class="lyric-line">风把耳机吹得很轻</div>
-            <div class="lyric-active">这一刻只剩我和你<br><span class="lyric-sub">和未完的旋律</span></div>
-            <div class="lyric-line">让时间慢下来</div>
-            <div class="lyric-line">再听一遍副歌</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="preview-caption">界面示意图 · 实际效果以 App 内为准</p>
-  </div>
-</section>
+<div class="beta-toast" id="beta-toast" role="status" aria-live="polite">暂时未发现</div>
 
-<section id="download">
-  <div class="wrap">
-    <div class="dl-card reveal">
-      <h2 class="dl-title">下载 Well Music</h2>
-      <p class="dl-sub">安装包即将开放 · 敬请期待</p>
-      <span class="btn btn-disabled dl-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        即将开放
-      </span>
-      <p class="dl-meta">版本 3.2.0.400 <span>·</span> iOS 26.0 及以上</p>
-      <div class="steps">
-        <div class="step">
-          <div class="step-no">STEP 01</div>
-          <h4>下载 IPA</h4>
-          <p>点击上方按钮下载安装包到电脑或手机。</p>
-        </div>
-        <div class="step">
-          <div class="step-no">STEP 02</div>
-          <h4>自签安装</h4>
-          <p>使用 AltStore、Sideloadly 等工具，用你的 Apple ID 签名安装。</p>
-        </div>
-        <div class="step">
-          <div class="step-no">STEP 03</div>
-          <h4>开始听歌</h4>
-          <p>安装完成后打开 App，配置音源即可开始播放。</p>
-        </div>
+<!-- ==================== HERO ==================== -->
+<section id="top">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title">让云音乐，<br><span class="dim">也有极致视觉与更强曲库。</span></h1>
+      <p class="hero-intro">
+        第三方网易云音乐客户端，以原生 SwiftUI 与 iOS 26 液体玻璃设计语言构建 ——
+        从逐字歌词、界面 UI 到多平台搜索，把完整的听歌体验融入你的日常。
+      </p>
+      <div class="hero-actions">
+        <button class="btn-melo" type="button" id="beta-btn">即将内测</button>
+        <a class="link-melo" href="#sponsor" id="sponsor-link">支持</a>
       </div>
-    </div>
-  </div>
-</section>
 
-<section id="changelog" class="changelog">
-  <div class="wrap">
-    <div class="sec-head reveal" style="text-align:left;margin-bottom:24px">
-      <div class="sec-kicker">Changelog</div>
-      <h2 class="sec-title">最近更新</h2>
-    </div>
-    <div class="reveal">
-      <div class="log-item">
-        <div class="log-ver">3.2.0.400</div>
-        <div class="log-date">2026-12-08</div>
-        <ul class="log-list">
-          <li>恢复进度条 / 音量条拖动到两端的震动反馈（切歌不再误震）</li>
-        </ul>
-      </div>
-      <div class="log-item">
-        <div class="log-ver">3.2.0.398</div>
-        <div class="log-date">2026-12-07</div>
-        <ul class="log-list">
-          <li>发现页入口卡骨架改为一行，加载更清爽</li>
-          <li>相似歌手弹入动画对齐专辑卡片</li>
-          <li>新碟上架支持缩放转场，打开更顺滑</li>
-          <li>播放列表渐隐效果移至底部</li>
-        </ul>
-      </div>
-      <div class="log-item">
-        <div class="log-ver">3.2.0.392</div>
-        <div class="log-date">2026-12-07</div>
-        <ul class="log-list">
-          <li>逐字歌词恢复原版实现，滚动与高亮更稳</li>
-          <li>播放 / 暂停切换动效对齐标准播放器</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot-inner">
-    <div>
-      <div class="foot-brand"><img src="assets/icon.png" alt=""> Well Music</div>
-      <p class="foot-note" style="margin-top:12px">
-        本应用为第三方音乐播放器，与 Apple Inc. 无任何关联。所有音乐内容版权归各自平台及版权方所有，本应用不提供任何音乐内容，仅供学习与交流使用。
+      <p class="hero-plat">
+        <span>iPhone</span><i class="sep">·</i><span>最低支持 iOS 26</span>
       </p>
     </div>
-    <p class="foot-note">© 2026 Well Music</p>
+
+    <figure class="hero-phone reveal">
+      <img src="images/player-red.png" alt="Hate The Game 播放页">
+    </figure>
+  </div>
+
+
+</section>
+
+<!-- ==================== 歌词 ==================== -->
+<section id="lyrics" class="sec">
+  <div class="wrap">
+    <div class="sec-head sec-head--center reveal">
+      <p class="eyebrow">播放视觉</p>
+      <h2>丰富的歌词展现，<span class="dim">不止一种看法。</span></h2>
+      <p class="sec-lead">逐词的强调、行间的衔接与对唱的分工，都在同一套节奏里。</p>
+    </div>
+
+    <div class="lyric-exp">
+      <div class="vitem reveal">
+        <div class="vwrap">
+          <video src="video/lyric-fullscreen.mp4" poster="video/lyric-fullscreen.jpg"
+                 muted loop playsinline preload="metadata" autoplay></video>
+        </div>
+      </div>
+      <div class="vitem reveal">
+        <div class="vwrap">
+          <video src="video/lyric-duet.mp4" poster="video/lyric-duet.jpg"
+                 muted loop playsinline preload="metadata" autoplay></video>
+        </div>
+      </div>
+      <div class="vitem reveal">
+        <div class="vwrap">
+          <video src="video/lyric-ttml.mp4" poster="video/lyric-ttml.jpg"
+                 muted loop playsinline preload="metadata" autoplay></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 歌词三栏 + 特性网格（与歌词同区块） ==================== -->
+<section id="lyric-detail" class="sec sec--flush">
+  <div class="wrap">
+
+    <div class="feat-grid">
+        <div class="feat reveal">
+          <h4>逐字渐变歌词</h4>
+          <p>当前字句沿时间轴渐次变亮，色彩从暗到明，跟着节奏走</p>
+        </div>
+        <div class="feat reveal">
+          <h4>错峰歌词</h4>
+          <p>行列错落入场，如 Apple Music 般灵动</p>
+        </div>
+        <div class="feat reveal">
+          <h4>长音膨胀</h4>
+          <p>拖长的音符随节奏轻轻放大</p>
+        </div>
+        <div class="feat reveal">
+          <h4>前奏间奏倒计时</h4>
+          <p>等待的间隙也有呼吸感</p>
+        </div>
+        <div class="feat reveal">
+          <h4>流动背景</h4>
+          <p>背景随时间缓缓流动，支持模糊与力度调节</p>
+        </div>
+        <div class="feat reveal">
+          <h4>歌词页自动全屏</h4>
+          <p>等待 5s 自动全屏，更加沉浸</p>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 实机演示 ==================== -->
+<section id="demos" class="sec sec--divided">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>好的界面，<br><span class="dim">才听得舒服。</span></h2>
+      <p class="sec-lead">播放页让背景沉入封面色彩，沉浸式专辑页面同样如此；换一首歌，整屏随之过渡。同时让专辑也拥有动态封面，更加沉浸。</p>
+      <p class="sec-note">注意：仅部分支持动态封面的专辑。</p>
+    </div>
+
+    <!-- 动态封面：播放页 + 专辑页 -->
+    <div class="vgroup">
+
+      <div class="vgrid vgrid--4">
+        <div class="vitem reveal">
+          <div class="vwrap">
+            <video src="video/player-immersive.mp4" poster="video/player-immersive.jpg"
+                   muted loop playsinline preload="metadata" autoplay></video>
+          </div>
+          <div class="vbar"><span class="vt">播放页</span><button class="vbtn" type="button">暂停视频</button></div>
+        </div>
+        <div class="vitem reveal">
+          <div class="vwrap">
+            <video src="video/player-immersive2.mp4" poster="video/player-immersive2.jpg"
+                   muted loop playsinline preload="metadata" autoplay></video>
+          </div>
+          <div class="vbar"><span class="vt">播放页</span><button class="vbtn" type="button">暂停视频</button></div>
+        </div>
+        <div class="vitem reveal">
+        <div class="vwrap">
+        <video src="video/album-dynamic.mp4" poster="video/album-dynamic.jpg"
+        muted loop playsinline preload="metadata" autoplay></video>
+        </div>
+        <div class="vbar"><span class="vt">沉浸式专辑页面</span><button class="vbtn" type="button">暂停视频</button></div>
+        </div>
+        <div class="vitem reveal">
+        <div class="vwrap">
+        <video src="video/demo.mp4" poster="video/demo.jpg"
+        muted loop playsinline preload="metadata" autoplay></video>
+        </div>
+        <div class="vbar"><span class="vt">沉浸式专辑页面</span><button class="vbtn" type="button">暂停视频</button></div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+<!-- ==================== 应用截图 ==================== -->
+<section id="shots" class="sec sec--divided">
+  <div class="wrap">
+    <div class="shots-head reveal">
+      <div>
+        <h2>应用截图，<br><span class="dim">每一处界面都经得起细看。</span></h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="shots-scroll" id="shots-scroll">
+    <div class="shots-sticky">
+      <div class="shots-track" id="shots-track">
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/discover.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/discover.jpg" alt="发现界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>发现</b>
+          <span>每日推荐、私人漫游与心动模式并排陈列，下方接推荐歌单与热门新碟，一屏就能找到想听的。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/featured.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/featured.jpg" alt="精选界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>精选</b>
+          <span>全部、推荐歌单、精品歌单、排行榜与官方分区横滑切换，卡片直接标出播放量。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/search.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/search.jpg" alt="搜索界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>搜索</b>
+          <span>综合、单曲、歌手、专辑、歌单与 MV 六个维度分栏，结果按类型就位，一次搜索直达。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/artist-classic.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/artist-classic.jpg" alt="歌手 · 经典界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>歌手 · 经典</b>
+          <span>圆形头像配大字号姓名，播放与收藏紧随其下，热门歌曲按播放量排序。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/artist-am.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/artist-am.jpg" alt="歌手 · 大封面界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>沉浸歌手主页</b>
+          <span>AM 歌手主页的全新样式，大幅封面铺满上半屏，曲目数与专辑数紧随其下。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/album.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/album.jpg" alt="专辑界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>专辑沉浸页面</b>
+          <span>封面大图配曲目列表，序号、曲名、艺人、时长对齐排布，滚动即可通读。</span>
+        </figcaption>
+      </figure>
+        <figure class="shot-card">
+        <a class="shot-card__frame" href="images/screens/playlist.jpg" target="_blank" rel="noopener">
+          <img src="images/screens/playlist.jpg" alt="歌单界面截图" width="1179" height="2556">
+        </a>
+        <figcaption>
+          <b>歌单</b>
+          <span>封面、创建者与曲目数完整呈现，打乱与播放并列，下方曲目支持长按操作。</span>
+        </figcaption>
+      </figure>
+            </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==================== 核心功能 ==================== -->
+<section id="core" class="sec sec--divided">
+  <div class="wrap">
+    <div class="core-head reveal">
+      <p class="eyebrow">核心功能</p>
+      <h2>把常用的，做到顺手。<br><span class="dim">听音乐，本该如此。</span></h2>
+      <p class="core-lead">从歌词到换源，从搜索到界面，常用的东西都在顺手的位置。</p>
+    </div>
+
+    <div class="core-grid">
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M11 8.2v5.6M8.2 11h5.6"/></svg></span>
+        <p><b>三平台搜索。</b> 支持三个平台搜索歌曲，可通过用户导入脚本增强实用性。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l6 3.4-6 3.4z" fill="currentColor" stroke="none"/></svg></span>
+        <p><b>在线内容与智能换源。</b> 推荐歌单、排行榜、每日推荐、热门歌手、专辑与评论一应俱全；播放失败时自动跨平台找同一首歌，换源支持自定义策略与顺序。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h6M4 18h11"/><path d="M17.5 4.5v9.2a2.6 2.6 0 1 1-1.6-2.4"/><circle cx="15.9" cy="13.7" r="2.6"/></svg></span>
+        <p><b>智能匹配歌词。</b> 按歌曲自动检索并匹配对应歌词，逐字与逐行都能对上，不用手动挂载。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5A8 8 0 0 1 18.9 7M20 14.5A8 8 0 0 1 5.1 17"/><path d="M19 3.5V7h-3.5M5 20.5V17h3.5"/></svg></span>
+        <p><b>收藏实时同步。</b> 专辑、歌曲、歌单与歌手，收藏后与云音乐账号实时同步，换设备无需重新整理。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10h-8.2L6 19.5v-4H4.5z"/><path d="M8.6 9.4h6.8M8.6 12.4h4.4"/></svg></span>
+        <p><b>平台私信。</b> 登录账号后即可收发私信，分享歌曲与动态，和好友聊音乐。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l2 4.9 5.3.5-4 3.5 1.2 5.2L12 15.9 7.5 18.6l1.2-5.2-4-3.5 5.3-.5z"/></svg></span>
+        <p><b>评论与点赞。</b> 云音乐评论区可直接点赞，并能查看移动端楼层回复，边听边看大家的讨论。</p>
+      </div>
+      <div class="core-item reveal">
+        <span class="core-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l7.4 3.4v5.2c0 4.2-3 7.3-7.4 8.6-4.4-1.3-7.4-4.4-7.4-8.6V7z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg></span>
+        <p><b>空壳运行，音源由你决定。</b> 本软件不含任何音源服务，需由你自行导入脚本；导入后产生的一切问题与责任，由使用者自行承担。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 即将发布 macOS ==================== -->
+<section id="mac" class="sec mac-soon">
+  <div class="wrap">
+    <div class="mac-card reveal">
+      <div class="mac-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="3.5" width="19" height="12.5" rx="1.8"/>
+          <path d="M1.5 19.5h21"/>
+        </svg>
+      </div>
+      <h2>macOS 版本，<span class="dim">正在路上。</span></h2>
+      <p class="mac-lead">桌面端的歌词、封面与播放控制会重新排版，敬请期待。</p>
+      <span class="mac-badge">即将发布 · 敬请期待</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <a href="#top" class="logo">
+        <img class="logo-mark logo-mark--img" src="images/icon-64.png" alt="" width="22" height="22">
+        <b>Well Music</b>
+      </a>
+      <p style="margin-top:12px;font-size:12.5px;color:var(--faint)">为每一次听歌。</p>
+    </div>
+    <div class="foot-links">
+      <button type="button" data-modal="privacy">隐私说明</button>
+    </div>
+  </div>
+  <div class="wrap">
+          <p class="foot-legal">
+        <b>免责声明：</b>Well Music 是非官方第三方客户端，与 Apple Music、网易云音乐、QQ 音乐、酷狗音乐及其关联公司均不存在隶属、合作或授权关系。网站中出现的名称、商标、封面、歌词及其他内容的相关权利归其合法权利人所有。
+        项目仅供学习与研究，请使用者自行遵守所在地法律法规、各平台服务条款以及音乐内容的版权要求；因使用本项目产生的风险与责任由使用者自行承担。
+      </p>
   </div>
 </footer>
 
+
+
 <script>
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
-  },{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* ---------- 内测提示 ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  const toast = document.getElementById('beta-toast');
+  if(!toast) return;
+  let timer = null;
+  const show = function(){
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('is-on'); }, 2200);
+  };
+  ['beta-btn','nav-beta'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', show);
+  });
+});
 </script>
+
+<script>
+/* ---------- 页脚弹层 ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  const modal = document.getElementById('modal');
+  if(!modal) return;
+  const titleEl = modal.querySelector('.modal__title');
+  const bodyEl  = modal.querySelector('.modal__body');
+
+  const content = {
+    privacy: {
+      title: '隐私说明',
+      html: [
+        '<p>Well Music 是一款本地运行的第三方客户端。<b>本站点仅作产品展示，不收集、不上传任何个人信息。</b></p>',
+        '<h4>一、不收集的数据</h4>',
+        '<ul><li>浏览记录、搜索内容、听歌历史</li><li>设备信息、位置信息、通讯录</li><li>不接入任何第三方统计或广告 SDK</li></ul>',
+        '<h4>二、保存在你设备上的数据</h4>',
+        '<p>歌词缓存、封面缓存、播放记录、收藏与设置项均保存在本机沙盒内，卸载应用即随之删除，不会上传到我们自己的服务器。</p>',
+        '<h4>三、账号与第三方平台</h4>',
+        '<p>登录账号时，凭据仅用于与对应平台通信，保存在系统钥匙串中。你在平台内的收藏、评论、私信等数据由该平台按其隐私政策处理，与本站无关。</p>',
+        '<h4>四、用户导入的脚本</h4>',
+        '<p>本软件为空壳，不含任何音源服务。你自行导入的脚本由你自行选择并承担责任，脚本可能访问网络，其行为与数据处理方式取决于脚本作者，请自行甄别来源。</p>',
+        '<h4>五、本站点（网页）</h4>',
+        '<p>本站为纯静态页面，不使用 Cookie，不加载第三方分析脚本。</p>'
+      ].join('')
+    },
+  };
+
+  let lastFocus = null;
+
+  const open = (key) => {
+    const data = content[key];
+    if(!data) return;
+    lastFocus = document.activeElement;
+    titleEl.textContent = data.title;
+    bodyEl.innerHTML = data.html;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal__close').focus();
+  };
+
+  const close = () => {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if(lastFocus) lastFocus.focus();
+  };
+
+  document.querySelectorAll('[data-modal]').forEach(btn => {
+    btn.addEventListener('click', () => open(btn.dataset.modal));
+  });
+  modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !modal.hidden) close(); });
+});
+</script>
+<script>
+/* ---------- 揭示（无 IntersectionObserver 时直接全部显示，绝不藏内容） ---------- */
+if(!('IntersectionObserver' in window)){
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+}else{
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* 兜底：3 秒内仍未被观察到的（例如祖先 display:none 后恢复），强制显示 */
+  setTimeout(() => {
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => {
+      if(el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+    });
+  }, 3000);
+}
+
+
+
+/* ---------- 应用截图：下滑 → 条带横向平移（滚动驱动） ---------- */
+(function(){
+  const scroller = document.getElementById('shots-scroll');
+  const track    = document.getElementById('shots-track');
+  if(!scroller || !track) return;
+
+  const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 与参考站一致：纵向滚动 1px → 横向约 0.62px
+  const RATIO = 0.62;
+  let travel = 0;
+
+  const isFlat = () => window.innerWidth <= 820 || mqReduce.matches;
+
+  const measure = () => {
+    if(isFlat()){
+      scroller.style.height = 'auto';
+      track.style.transform = 'translate3d(0,0,0)';
+      return;
+    }
+    const contentW = track.scrollWidth;
+    const viewW = window.innerWidth;
+    travel = Math.max(0, contentW - viewW);
+    // 轨道高度 = 视口高 + travel / RATIO
+    scroller.style.height = Math.round(window.innerHeight + travel / RATIO) + 'px';
+    update();
+  };
+
+  const update = () => {
+    if(isFlat()) return;
+    const rect = scroller.getBoundingClientRect();
+    const past = Math.min(Math.max(-rect.top, 0), scroller.offsetHeight - window.innerHeight);
+    const x = Math.min(past * RATIO, travel);
+    track.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
+  };
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); ticking = false; });
+  }, { passive: true });
+
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  if(mqReduce.addEventListener) mqReduce.addEventListener('change', measure);
+
+  measure();
+  setTimeout(measure, 500);
+  setTimeout(measure, 1500);
+})();
+
+/* ---------- 视频：静音自动播放 + 暂停/播放 ---------- */
+document.querySelectorAll('.vitem').forEach(card => {
+  const v   = card.querySelector('video');
+  const btn = card.querySelector('.vbtn');
+  if(!v) return;
+
+  v.muted = true;                       // 双保险：确保静音
+  v.setAttribute('muted', '');
+  v.volume = 0;
+
+  const sync = () => {
+    const paused = v.paused;
+    card.classList.toggle('is-paused', paused);
+    if(btn){
+      btn.textContent = paused ? '播放视频' : '暂停视频';
+      btn.setAttribute('aria-label', paused ? '播放视频' : '暂停视频');
+    }
+  };
+
+  const toggle = (e) => {
+    if(e) e.stopPropagation();
+    if(v.paused){ v.dataset.userPaused = ''; v.play().catch(()=>{}); }
+    else { v.dataset.userPaused = '1'; v.pause(); }
+  };
+
+  if(btn) btn.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  v.addEventListener('play', sync);
+  v.addEventListener('pause', sync);
+  sync();
+});
+
+/* 离开视口自动暂停，回来时（若用户没手动暂停）自动续播 */
+if('IntersectionObserver' in window){
+  const vio = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      const v = en.target.querySelector('video');
+      if(!v) return;
+      if(en.isIntersecting){
+        if(!v.dataset.userPaused) v.play().catch(()=>{});
+      } else {
+        v.pause();
+      }
+    });
+  }, { threshold: .25 });
+
+  document.querySelectorAll('.vitem').forEach(c => vio.observe(c));
+}
+
+
+</script>
+
+<!-- ==================== 弹层 ==================== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__mask" data-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal__close" type="button" data-close aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h3 class="modal__title" id="modal-title"></h3>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
 </body>
 </html>
